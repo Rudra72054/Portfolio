@@ -1,0 +1,40 @@
+{
+  "profile": {
+    "name": "Rudra Narayan Panda",
+    "title": "B.Tech Student (CSE AI/ML)",
+    "summary": "Detail-oriented and motivated B.Tech student with skills in Java, C, C++, Python, and HTML. Knowledgeable in data analysis, social media management, and project management. Strong problem-solving, critical thinking, and effective communication skills.",
+    "email": "rudrapanda180@gmail.com",
+    "phone": "7205480027",
+    "location": "Berhampur, Odisha, India",
+    "social_links": []
+  },
+  "experience": [
+    {
+      "title": "Intern",
+      "company": "Student",
+      "duration": "05/2024 - Current",
+      "description": [
+        "Managed social media accounts to promote events and foster community involvement.",
+        "Implemented strategies to take advantage of new opportunities."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "B.Tech in CSE (AI/ML)",
+      "institution": "Nalanda Vidya Mandir, Berhampur",
+      "year": "Expected 02/2028"
+    }
+  ],
+  "skills": [
+    "Java", "C", "C++", "Python", "HTML", 
+    "Data Analysis", "Social Media Management", 
+    "Project Management", "Critical Thinking", 
+    "Problem Solving"
+  ],
+  "languages": [
+    {"name": "Odia", "level": "Native"},
+    {"name": "English", "level": "Proficient"},
+    {"name": "Hindi", "level": "Proficient"}
+  ]
+}

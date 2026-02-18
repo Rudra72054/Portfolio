@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ data.profile.name }} - Portfolio Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">RP</div>
+                <span>Portfolio</span>
+            </div>
+            <nav>
+                <a href="#overview" class="nav-item active">
+                    <i data-lucide="layout-dashboard"></i> Overview
+                </a>
+                <a href="#skills" class="nav-item">
+                    <i data-lucide="zap"></i> Skills
+                </a>
+                <a href="#experience" class="nav-item">
+                    <i data-lucide="briefcase"></i> Experience
+                </a>
+                <a href="#education" class="nav-item">
+                    <i data-lucide="graduation-cap"></i> Education
+                </a>
+                <a href="#contact" class="nav-item">
+                    <i data-lucide="mail"></i> Contact
+                </a>
+            </nav>
+            <div class="user-mini-profile">
+                <div class="avatar">{{ data.profile.name[0] }}</div>
+                <div class="user-info">
+                    <div class="name">{{ data.profile.name }}</div>
+                    <div class="role">Admin</div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <h1>Dashboard</h1>
+                <div class="date-display" id="dateDisplay"></div>
+            </header>
+
+            <div class="content-scroll-area">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <div class="chat-widget">
+        <button id="chat-toggle-btn" class="chat-toggle-btn">
+            <i data-lucide="message-circle"></i>
+        </button>
+
+        <div class="chat-window" id="chat-window">
+            <div class="chat-header">
+                <h3>Chat with AI</h3>
+                <button id="chat-close-btn"><i data-lucide="x"></i></button>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot">
+                    Hi! I'm Rudra's AI assistant. Ask me anything about his skills or experience!
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Type a message...">
+                <button id="chat-send-btn"><i data-lucide="send"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Simple date display
+        const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('dateDisplay').textContent = new Date().toLocaleDateString('en-US', dateOptions);
+
+        // Sidebar navigation active state
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('click', function () {
+                navItems.forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Chatbot Logic
+        const chatToggleBtn = document.getElementById('chat-toggle-btn');
+        const chatWindow = document.getElementById('chat-window');
+        const chatCloseBtn = document.getElementById('chat-close-btn');
+        const chatInput = document.getElementById('chat-input');
+        const chatSendBtn = document.getElementById('chat-send-btn');
+        const chatMessages = document.getElementById('chat-messages');
+
+        function toggleChat() {
+            chatWindow.classList.toggle('open');
+        }
+
+        chatToggleBtn.addEventListener('click', toggleChat);
+        chatCloseBtn.addEventListener('click', toggleChat);
+
+        async function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, 'user');
+            chatInput.value = '';
+
+            // Show loading state (optional)
+            const loadingId = addMessage('Thinking...', 'bot', true);
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+                const data = await response.json();
+
+                // Remove loading message and add actual response
+                removeMessage(loadingId);
+                addMessage(data.response, 'bot');
+            } catch (error) {
+                removeMessage(loadingId);
+                addMessage('Sorry, something went wrong.', 'bot');
+            }
+        }
+
+        function addMessage(text, sender, isLoading = false) {
+            const msgDiv = document.createElement('div');
+            msgDiv.classList.add('message', sender);
+            if (isLoading) msgDiv.classList.add('loading');
+            msgDiv.textContent = text;
+            chatMessages.appendChild(msgDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return msgDiv; // Return element to remove later if needed
+        }
+
+        function removeMessage(element) {
+            if (element && element.parentNode) {
+                element.parentNode.removeChild(element);
+            }
+        }
+
+        chatSendBtn.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+
+</html>
